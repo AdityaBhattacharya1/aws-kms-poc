@@ -1,0 +1,60 @@
+openapi: 3.0.0
+info:
+  title: Document Encryption API
+  version: 1.0.0
+  description: API for encrypted document upload and retrieval using AWS KMS and S3
+
+servers:
+  - url: http://localhost:3000
+
+paths:
+  /documents/upload:
+    post:
+      summary: Upload a document
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - documentId
+                - file
+              properties:
+                documentId:
+                  type: string
+                  example: doc-123
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Document uploaded successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  documentId:
+                    type: string
+
+  /documents/{id}:
+    get:
+      summary: Download a document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: doc-123
+      responses:
+        "200":
+          description: Encrypted document retrieved and decrypted
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
